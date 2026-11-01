@@ -1,7 +1,7 @@
 project: ai_test3
 repo_root: "ai_test3"
 exposure_tier: T0
-updated: 2026-10-29
+updated: 2026-11-01
 requirements:
   - id: R1
     quality_dimension: security
@@ -36,7 +36,7 @@ requirements:
             last_verified: 2026-10-29
   - id: R2
     quality_dimension: functional_suitability
-    description: "ai_test3의 두 프로젝트(마케팅 문안 도구, 채널 연동 점검 도구)가 오프라인에서 회귀 없이 동작하고, 저장소 계약이 지켜져야 한다. 실제 채널 API(Meta 앱·동의 승인)와 커뮤니티 규칙 검수는 사람 몫이라 이 항목에 포함하지 않는다."
+    description: "ai_test3의 여섯 프로젝트가 오프라인에서 회귀 없이 동작하고, 저장소 계약이 지켜져야 한다. 실제 채널 API·유료 API·전문가·법률 검수는 별도 사람 HOLD다."
     dev_items:
       - id: R2-D1
         description: "marketing_command_center — 채널별 마케팅 문안 작성·점검과 수동 커뮤니티 게시 인계"
@@ -88,4 +88,76 @@ requirements:
             description: "루트 README·프로젝트 구성과 저장소 계약이 어긋나지 않았는지 확인합니다."
             check: "python -m unittest discover -s tests"
             status: pass
-            last_verified: 2026-10-29
+            last_verified: 2026-11-01
+          - id: release-scope-gate
+            category: regression
+            description: "제품별 limited CBT, preview-only, local-evaluation, public-sale 범위와 공개 판매 차단 사유를 기계적으로 확인합니다."
+            check: "python scripts/check_release_scope.py"
+            status: pass
+            last_verified: 2026-11-01
+          - id: portable-backup-roundtrip
+            category: regression
+            description: "생성 이미지와 브라우저 JSON의 해시 검증 백업·복원, 경로 탈출 및 무관 JSON 거부를 확인합니다."
+            check: "python -m unittest tests.test_portable_backup -v"
+            status: pass
+            last_verified: 2026-11-01
+          - id: cbt-clean-package
+            category: full
+            description: "명시적 허용 목록으로 만든 CBT ZIP을 깨끗한 임시 폴더에서 풀어 4개 서버가 모두 HTTP 200으로 시작되는지 확인합니다."
+            check: "python -m unittest tests.test_cbt_package -v"
+            status: pass
+            last_verified: 2026-11-01
+          - id: cbt-user-evidence
+            category: human
+            description: "최소 5명의 독립 참여자 결과, 핵심 과업별 80% 완료율, 안전 중단 0건, 중앙값 15분 이하를 실제 익명 결과로 확인합니다."
+            check: "python scripts/check_cbt_evidence.py --results cbt/results"
+            status: hold
+            last_verified: 2026-11-01
+          - id: commercial-policy-draft-contract
+            category: basic
+            description: "약관·개인정보·지원/환불 초안의 필수 경계와 미결정 항목이 빠지지 않았는지 확인합니다. 법률 승인을 의미하지 않습니다."
+            check: "python scripts/check_commercial_readiness.py --documents-only"
+            status: pass
+            last_verified: 2026-11-01
+          - id: commercial-human-approvals
+            category: human
+            description: "사업자 신원·가격, 약관·개인정보 법률 검토, 지원·환불 결정을 비식별 검토자와 날짜로 확인합니다."
+            check: "python scripts/check_commercial_readiness.py"
+            status: hold
+            last_verified: 2026-11-01
+          - id: obt-readiness-gate
+            category: full
+            description: "실제 CBT 증거, 상용 승인, 제한된 4개 도구 범위를 함께 검사하며 공개 판매 권한은 부여하지 않습니다."
+            check: "python scripts/check_obt_readiness.py --results cbt/results"
+            status: hold
+            last_verified: 2026-11-01
+      - id: R2-D4
+        description: "상호·공간·간판 도구 — 생성, 보존, 복원, 반응형 브라우저 흐름"
+        test_items:
+          - id: planning-tools-contract
+            category: regression
+            description: "상호·공간·간판 계산·저장·API 경계와 자료 카탈로그를 확인합니다."
+            check: "cd massage_shop_namer && npm test && npm run validate && cd ../massage_space_designer && npm test && npm run validate && cd ../massage_sign_designer && npm test && npm run validate"
+            status: pass
+            last_verified: 2026-11-01
+          - id: planning-tools-browser-e2e
+            category: full
+            description: "실제 Chrome에서 상호·공간·간판 생성, 저장·재로딩, 상세 보기와 모바일 레이아웃을 확인합니다."
+            check: "node scripts/browser_new_projects_e2e.mjs && node scripts/browser_namer_e2e.mjs && node scripts/browser_sign_designer_e2e.mjs && node scripts/browser_sign_history_e2e.mjs"
+            status: pass
+            last_verified: 2026-11-01
+      - id: R2-D5
+        description: "3D 해부 교육 — 14구역·8계층·교육과정·실제 WebGL 흐름"
+        test_items:
+          - id: massage-3d-offline
+            category: regression
+            description: "교육 데이터, 빌드 청크, 모델 계층·해시를 확인합니다. 공개 배포 release HOLD는 별도 사람 승인 항목입니다."
+            check: "cd massage_3d_education && npm test && npm run build && npm run verify:models"
+            status: pass
+            last_verified: 2026-11-01
+          - id: massage-3d-browser-e2e
+            category: full
+            description: "실제 Chrome/WebGL에서 14구역·8계층·호버·학습·실습·반응형 흐름을 확인합니다."
+            check: "cd massage_3d_education && npm run e2e"
+            status: pass
+            last_verified: 2026-11-01
