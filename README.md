@@ -151,6 +151,10 @@ python scripts\run_verification_loop.py projects\sample\checklist.yaml auth-e2e 
 5. `python scripts\generate_system_index.py`로 새 프로젝트가 index.html에
    나타나고 검사가 실제로 통과/실패하는지 확인합니다.
 
+스펙 문서(`SPEC.md`)는 앱·코드형 프로젝트에 둡니다(`/spec` → `/plan`). 문서·스킬·프롬프트형 저장소는
+실행되는 `checklist.yaml`이 스펙을 대신하므로 소급 `SPEC.md`를 만들지 않습니다(2026-11-06 위원회 결정,
+코드형 회색지대 저장소는 스펙 부재로 인한 결함 증거가 나올 때만 `/spec`을 추가).
+
 ## 상용 배포 검토
 
 기준과 1차 근거는 [RELEASE_READINESS_STANDARD.md](RELEASE_READINESS_STANDARD.md)에 정리했습니다.
