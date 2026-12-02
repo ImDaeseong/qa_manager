@@ -1,0 +1,67 @@
+project: practical_study
+repo_root: "practical_study"
+exposure_tier: T0
+updated: 2026-12-02
+requirements:
+  - id: R1
+    quality_dimension: security
+    description: "커밋되는 소스에 자격증명·명령/SQL 삽입·TLS 비활성화 같은 알려진 위험 패턴과, 0.0.0.0 바인딩·크기 상한 없는 요청 바디·속도 제한 없는 외부 노출이 미검토 상태로 남으면 안 된다. 노출 계층(T0)별 추가 통제는 SECURITY_NETWORK_QA_STANDARD.md의 상황별 매트릭스를 따른다"
+    dev_items:
+      - id: R1-D1
+        description: "정적 패턴 스캐너(qa_manager/scripts/check_security_hotspots.py, check_exposure_hotspots.py)"
+        test_items:
+          - id: security-hotspots-guard
+            category: basic
+            description: "CWE 매핑된 위험 패턴(자격증명, 명령/SQL 삽입, 역직렬화, TLS, CORS)이 qa:allow 사유 없이 남아있지 않은지 확인합니다. 정적 패턴만 봅니다."
+            check: "python ../qa_manager/scripts/check_security_hotspots.py ."
+            status: pass
+            last_verified: 2026-12-02
+          - id: exposure-hotspots-guard
+            category: basic
+            description: "CWE-1327/CWE-770/CWE-400 패턴이 qa:allow 사유 없이 남아있지 않은지 확인합니다. 정적 패턴만 보며 앞단 프록시/WAF 유무는 보지 못합니다."
+            check: "python ../qa_manager/scripts/check_exposure_hotspots.py ."
+            status: pass
+            last_verified: 2026-12-02
+          - id: error-handling-hotspots-guard
+            category: basic
+            description: "넓은 예외를 잡고도 아무 조치를 하지 않는 핸들러(CWE-390)와 핸들러 안의 TODO/FIXME(CWE-755)가 qa:allow 사유 없이 남아있지 않은지 확인합니다. 정적 패턴만 봅니다."
+            check: "python ../qa_manager/scripts/check_error_handling_hotspots.py ."
+            status: pass
+            last_verified: 2026-12-02
+          - id: operational-readiness-guard
+            category: basic
+            description: "브라우저로 노출되는 비밀값(CWE-540), 과한 DB 권한(CWE-250), 테스트 없는 결제·계정 코드를 확인하고, 노출 계층 T2에서는 알림·백업·복원 시험의 흔적도 요구합니다(OPERATIONS_QA_STANDARD.md). 흔적의 유무만 보며 알림 도달과 복원 성공은 사람이 시험합니다."
+            check: "python ../qa_manager/scripts/check_operational_readiness.py . --tier T0"
+            status: pass
+            last_verified: 2026-12-02
+  - id: R2
+    quality_dimension: functional_suitability
+    description: "개인 학습용 문제·개념·실기 자료의 생성, 검증, 진행상태 복구와 정보 노출 방지 회귀 검사가 통과한다."
+    dev_items:
+      - id: R2-D1
+        description: "학습 분야별 기존 pytest 회귀 검사"
+        test_items:
+          - id: skin-beauty-tests
+            category: full
+            description: "피부미용 필기·모바일 빌드·요약·동영상 문항·로컬 실행 계약을 검사합니다."
+            check: "python -m pytest skin-beauty-quiz/tests -q --basetemp=.pytest_tmp-skin-beauty"
+            status: pass
+            last_verified: 2026-12-02
+          - id: driving-tests
+            category: full
+            description: "운전면허 데이터·이미지·PDF 변환·진행상태·누출 방지·로컬 실행 계약을 검사합니다."
+            check: "python -m pytest driving-quiz/tests -q --basetemp=.pytest_tmp-driving"
+            status: pass
+            last_verified: 2026-12-02
+          - id: hair-beauty-tests
+            category: full
+            description: "헤어미용 개념 모바일 학습 자료의 생성 계약을 검사합니다."
+            check: "python -m pytest hair-beauty-quiz/tests -q --basetemp=.pytest_tmp-hair-beauty"
+            status: pass
+            last_verified: 2026-12-02
+          - id: skin-practical-tests
+            category: full
+            description: "피부미용 실기 자료의 빌드와 원문 범위 계약을 검사합니다."
+            check: "python -m pytest skin-beauty-practical/tests -q --basetemp=.pytest_tmp-skin-practical"
+            status: pass
+            last_verified: 2026-12-02

@@ -116,13 +116,16 @@ class ExposureHotspotScannerTests(unittest.TestCase):
 
 
 SERVER_CODE = re.compile(
-    r"http\.server|HTTPServer|uvicorn\.run|FastAPI\(|Flask\(|express\(\)|\.createServer\(|app\.listen\(|NextRequest|socketserver"
+    r"http\.server|HTTPServer|uvicorn\.run|FastAPI\(|Flask\(|express\(\)|\.createServer\(|app\.listen\(|NextRequest|\bsocketserver\b"
 )
 DESKTOP = ROOT.parent
 
 
 class RegisteredProjectCoverageTests(unittest.TestCase):
     """A registered project that ships server code must run the exposure scan (guards a forgotten registration)."""
+
+    def test_server_pattern_matches_socketserver_module(self) -> None:
+        self.assertRegex("import socketserver", SERVER_CODE)
 
     def test_projects_with_server_code_register_the_exposure_check(self) -> None:
         missing = []

@@ -32,6 +32,7 @@ PUBLIC_PROJECTS = frozenset({
     "ai-workspace", "ai_agent", "ai_history_dashboard", "ai_prompt", "ai_test", "ebook", "ebook_source",
     "ai_test1", "ai_test2", "ai_test3", "career", "hermes-agents", "llm-wiki", "qa_manager", "skills",
 })
+PRIVATE_PROJECTS = frozenset({"practical_study"})
 
 # No `check` command observed across any registered project takes more than a
 # couple of minutes (the slowest today is CareerDiff's `npm run build`). This

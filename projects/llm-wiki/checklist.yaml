@@ -1,6 +1,6 @@
 project: llm-wiki
 repo_root: llm-wiki
-updated: 2026-09-22
+updated: 2026-12-02
 requirements:
   - id: R1
     quality_dimension: functional_suitability
@@ -15,6 +15,15 @@ requirements:
             check: "python -c \"import json,pathlib; m=json.loads(pathlib.Path('wiki-extension/manifest.json').read_text(encoding='utf-8')); assert m['manifest_version']==3; assert pathlib.Path('index.html').is_file(); print('PASS: extension manifest and public entry point')\""
             status: pass
             last_verified: 2026-09-22
+      - id: R1-D2
+        description: Run the repository's complete offline validator, including provider request and response regression tests.
+        test_items:
+          - id: validate-repo-full
+            category: full
+            description: Validate JSON, JavaScript, extension references, links, secrets, MCP docs, and all Node regression tests without a paid API call.
+            check: "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/validate_repo.ps1"
+            status: pass
+            last_verified: 2026-12-02
   - id: R2
     quality_dimension: reliability
     description: "넓은 예외(bare except·Exception·catch)를 잡고도 아무 조치를 하지 않는 오류 핸들러, 핸들러 안의 TODO/FIXME가 사유 없이 남으면 안 된다(오류 처리 코드는 마지막 방어선: Yuan 등 OSDI 2014)"

@@ -11,6 +11,7 @@ before this one.
 """
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -49,12 +50,10 @@ def _write_checklist(path: Path, *, with_check: bool, status: str = "pass") -> N
 
 class RunChecklistExitCodeTests(unittest.TestCase):
     def test_missing_check_command_fails_the_exit_code_not_only_the_marker(self):
-        fixture = ROOT / "tests" / "_tmp_run_checklist_no_check.yaml"
-        _write_checklist(fixture, with_check=False)
-        try:
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder) / "checklist.yaml"
+            _write_checklist(fixture, with_check=False)
             exit_code = run_checklist.main([str(fixture)])
-        finally:
-            fixture.unlink(missing_ok=True)
         self.assertEqual(
             exit_code,
             1,
@@ -63,21 +62,17 @@ class RunChecklistExitCodeTests(unittest.TestCase):
         )
 
     def test_passing_check_command_still_exits_zero(self):
-        fixture = ROOT / "tests" / "_tmp_run_checklist_with_check.yaml"
-        _write_checklist(fixture, with_check=True)
-        try:
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder) / "checklist.yaml"
+            _write_checklist(fixture, with_check=True)
             exit_code = run_checklist.main([str(fixture)])
-        finally:
-            fixture.unlink(missing_ok=True)
         self.assertEqual(exit_code, 0)
 
     def test_stale_recorded_status_fails_the_exit_code(self):
-        fixture = ROOT / "tests" / "_tmp_run_checklist_stale_status.yaml"
-        _write_checklist(fixture, with_check=True, status="fail")
-        try:
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder) / "checklist.yaml"
+            _write_checklist(fixture, with_check=True, status="fail")
             exit_code = run_checklist.main([str(fixture)])
-        finally:
-            fixture.unlink(missing_ok=True)
         self.assertEqual(
             exit_code,
             1,

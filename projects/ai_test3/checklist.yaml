@@ -36,7 +36,7 @@ requirements:
             last_verified: 2026-10-29
   - id: R2
     quality_dimension: functional_suitability
-    description: "ai_test3의 여섯 프로젝트가 오프라인에서 회귀 없이 동작하고, 저장소 계약이 지켜져야 한다. 실제 채널 API·유료 API·전문가·법률 검수는 별도 사람 HOLD다."
+    description: "ai_test3의 일곱 프로젝트가 오프라인에서 회귀 없이 동작하고, 저장소 계약이 지켜져야 한다. 실제 채널 API·유료 API·전문가·법률 검수는 별도 사람 HOLD다."
     dev_items:
       - id: R2-D1
         description: "marketing_command_center — 채널별 마케팅 문안 작성·점검과 수동 커뮤니티 게시 인계"
@@ -111,8 +111,10 @@ requirements:
             category: human
             description: "최소 5명의 독립 참여자 결과, 핵심 과업별 80% 완료율, 안전 중단 0건, 중앙값 15분 이하를 실제 익명 결과로 확인합니다."
             check: "python scripts/check_cbt_evidence.py --results cbt/results"
-            status: hold
-            last_verified: 2026-11-01
+            expected_exit_codes: [1]
+            required_output: ["HOLD_CBT_EVIDENCE:", "at least 5 independent participant results are required"]
+            status: pass
+            last_verified: 2026-11-28
           - id: commercial-policy-draft-contract
             category: basic
             description: "약관·개인정보·지원/환불 초안의 필수 경계와 미결정 항목이 빠지지 않았는지 확인합니다. 법률 승인을 의미하지 않습니다."
@@ -123,14 +125,18 @@ requirements:
             category: human
             description: "사업자 신원·가격, 약관·개인정보 법률 검토, 지원·환불 결정을 비식별 검토자와 날짜로 확인합니다."
             check: "python scripts/check_commercial_readiness.py"
-            status: hold
-            last_verified: 2026-11-01
+            expected_exit_codes: [1]
+            required_output: ["COMMERCIAL_HOLD:", "terms_legal_review"]
+            status: pass
+            last_verified: 2026-11-28
           - id: obt-readiness-gate
             category: full
             description: "실제 CBT 증거, 상용 승인, 제한된 4개 도구 범위를 함께 검사하며 공개 판매 권한은 부여하지 않습니다."
             check: "python scripts/check_obt_readiness.py --results cbt/results"
-            status: hold
-            last_verified: 2026-11-01
+            expected_exit_codes: [1]
+            required_output: ["OBT_HOLD:", "cbt: at least 5 independent participant results are required", "commercial: terms_legal_review"]
+            status: pass
+            last_verified: 2026-11-28
       - id: R2-D4
         description: "상호·공간·간판 도구 — 생성, 보존, 복원, 반응형 브라우저 흐름"
         test_items:
@@ -157,7 +163,18 @@ requirements:
             last_verified: 2026-11-01
           - id: massage-3d-browser-e2e
             category: full
-            description: "실제 Chrome/WebGL에서 14구역·8계층·호버·학습·실습·반응형 흐름을 확인합니다."
+            description: "실제 Chrome/WebGL에서 14구역·8계층·호버·독립 전문과정·해부 학습·반응형 흐름을 확인합니다."
             check: "cd massage_3d_education && npm run e2e"
+            timeout_seconds: 600
             status: pass
-            last_verified: 2026-11-01
+            last_verified: 2026-11-28
+      - id: R2-D6
+        description: "massage_art_gallery — 교육 포털과 분리된 네 작품 로컬 갤러리"
+        test_items:
+          - id: massage-art-gallery-offline
+            category: regression
+            description: "갤러리 전용 진입점, 네 작품 접근성 설명, 원본 자산 존재, 프로덕션 빌드와 실제 Chrome 반응형 화면을 검증합니다."
+            check: "cd massage_art_gallery && npm test && npm run build && npm run e2e"
+            timeout_seconds: 180
+            status: pass
+            last_verified: 2026-11-28

@@ -41,7 +41,11 @@ def main() -> int:
         print(f"No projects found under {lib.QA_ROOT / 'projects'}")
         return 1
     for checklist_path in checklist_paths:
-        lib.validate_public_project(checklist_path)
+        if checklist_path.parent.name not in lib.PRIVATE_PROJECTS:
+            lib.validate_public_project(checklist_path)
+    checklist_paths = [
+        path for path in checklist_paths if path.parent.name in lib.PUBLIC_PROJECTS
+    ]
 
     rows = []
     total_fail = 0

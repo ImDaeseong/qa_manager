@@ -179,6 +179,15 @@ requirements:
             check: "cd mov_img_skills && python -m pytest tests_unit.py -q"
             status: pass
             last_verified: 2026-09-27
+      - id: R2-D14
+        description: "music_release_packager — local-first music release packaging and human-review workflow"
+        test_items:
+          - id: music-release-packager-tests
+            category: basic
+            description: "Run the package builder, localhost web boundary, idempotency, and mocked AI-provider contract tests without paid API calls."
+            check: "cd music_release_packager && python -m unittest -v tests_unit.py"
+            status: pass
+            last_verified: 2026-12-02
 
   - id: R3
     quality_dimension: security

@@ -126,6 +126,32 @@ class PublicReportTests(unittest.TestCase):
             self.assertEqual(approved_dashboard.read_text(encoding="utf-8"),
                              "previous approved dashboard")
 
+    def test_private_registered_project_is_omitted_from_public_index(self):
+        with tempfile.TemporaryDirectory() as folder:
+            qa_root = Path(folder) / "qa_manager"
+            public = qa_root / "projects" / "approved"
+            private = qa_root / "projects" / "private"
+            public.mkdir(parents=True)
+            private.mkdir(parents=True)
+            for name, target in (("approved", public), ("private", private)):
+                (Path(folder) / name).mkdir()
+                (target / "checklist.yaml").write_text(
+                    f"project: {name}\nrepo_root: {name}\nrequirements: []\n",
+                    encoding="utf-8",
+                )
+            index = qa_root / "index.html"
+            with patch.object(lib, "QA_ROOT", qa_root), \
+                 patch.object(lib, "DESKTOP_ROOT", Path(folder)), \
+                 patch.object(lib, "PUBLIC_PROJECTS", frozenset({"approved"})), \
+                 patch.object(lib, "PRIVATE_PROJECTS", frozenset({"private"})), \
+                 patch.object(system, "OUTPUT_PATH", index):
+                self.assertEqual(system.main(), 0)
+            self.assertTrue((public / "dashboard.html").is_file())
+            self.assertFalse((private / "dashboard.html").exists())
+            html = index.read_text(encoding="utf-8")
+            self.assertIn("approved", html)
+            self.assertNotIn("private", html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -35,10 +35,13 @@ class ProjectInventoryTests(unittest.TestCase):
             "ai_test1", "ai_test2", "ai_test3", "ai_agent", "qa_manager", "ai_history_dashboard",
             "llm-wiki", "career", "ebook", "ebook_source",
         }
+        private = {"practical_study"}
         actual = {path.parent.name for path in (lib.QA_ROOT / "projects").glob("*/checklist.yaml")}
-        self.assertEqual(actual, expected)
+        self.assertEqual(actual, expected | private)
         self.assertEqual(lib.PUBLIC_PROJECTS, expected)
-        for name in expected:
+        self.assertEqual(lib.PRIVATE_PROJECTS, private)
+        self.assertTrue(lib.PUBLIC_PROJECTS.isdisjoint(lib.PRIVATE_PROJECTS))
+        for name in expected | private:
             with self.subTest(name=name):
                 data = lib.load(lib.QA_ROOT / "projects" / name / "checklist.yaml")
                 self.assertEqual(data["project"], name)

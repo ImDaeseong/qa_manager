@@ -152,10 +152,10 @@
 <body>
 <a class="back" href="../../index.html">← 검수 시스템 전체 (모든 프로젝트)</a>
 <h1>llm-wiki</h1>
-<p class="meta">projects/llm-wiki/checklist.yaml 기반 (검사 프로젝트: llm-wiki), 생성시각 2026-10-29 — 각 항목은 생성 시점에 실제로 실행된 결과입니다 (기록된 status가 아님). 로컬 절대경로와 비밀값은 공개 보고서에 기록하지 않습니다.</p>
+<p class="meta">projects/llm-wiki/checklist.yaml 기반 (검사 프로젝트: llm-wiki), 생성시각 2026-12-03 — 각 항목은 생성 시점에 실제로 실행된 결과입니다 (기록된 status가 아님). 로컬 절대경로와 비밀값은 공개 보고서에 기록하지 않습니다.</p>
 <div class="stat-grid">
   <div class="stat"><div class="n">2</div><div class="label">요구사항</div></div>
-  <div class="stat"><div class="n">2</div><div class="label">검사항목</div></div>
+  <div class="stat"><div class="n">3</div><div class="label">검사항목</div></div>
   <div class="stat"><div class="n">2</div><div class="label">통과한 요구사항</div></div>
   <div class="stat fail"><div class="n">0</div><div class="label">실패한 요구사항</div></div>
 </div>
@@ -166,7 +166,7 @@
         <code>R1</code> <span class="pill pass">통과</span>
         <span class="desc-inline">The browser extension manifest and public entry point remain present.</span>
       </summary>
-      <p class="coverage covered">커버리지: 개발항목 1개 · 검사항목 1개 연결됨</p>
+      <p class="coverage covered">커버리지: 개발항목 2개 · 검사항목 2개 연결됨</p>
       <div class="dev-items">
       <details class="dev-item pass" open>
         <summary>
@@ -182,6 +182,23 @@
           </div>
           <p class="desc">Parse the extension manifest and check the public landing page.</p>
           <p class="check">실행 명령: <code>python -c &quot;import json,pathlib; m=json.loads(pathlib.Path(&#x27;wiki-extension/manifest.json&#x27;).read_text(encoding=&#x27;utf-8&#x27;)); assert m[&#x27;manifest_version&#x27;]==3; assert pathlib.Path(&#x27;index.html&#x27;).is_file(); print(&#x27;PASS: extension manifest and public entry point&#x27;)&quot;</code></p>
+        </li>
+        </ul>
+      </details>
+      <details class="dev-item pass" open>
+        <summary>
+          <code>R1-D2</code> <span class="pill pass">통과</span>
+          <span class="desc-inline">Run the repository&#x27;s complete offline validator, including provider request and response regression tests.</span>
+        </summary>
+        <ul class="test-items">
+        <li class="test-item pass pass">
+          <div class="row">
+            <code>validate-repo-full</code>
+            <span class="category">통합검사</span>
+            <span class="pill pass">통과</span>
+          </div>
+          <p class="desc">Validate JSON, JavaScript, extension references, links, secrets, MCP docs, and all Node regression tests without a paid API call.</p>
+          <p class="check">실행 명령: <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/validate_repo.ps1</code></p>
         </li>
         </ul>
       </details>
