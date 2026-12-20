@@ -1,7 +1,7 @@
 project: ai_test3
 repo_root: "ai_test3"
 exposure_tier: T0
-updated: 2026-11-01
+updated: 2026-12-20
 requirements:
   - id: R1
     quality_dimension: security
@@ -178,3 +178,26 @@ requirements:
             timeout_seconds: 180
             status: pass
             last_verified: 2026-11-28
+  - id: R3
+    quality_dimension: security
+    description: "massage_client_chart는 샵마다 공개 인터넷(T2)에 설치하는 고객 건강정보 차트라서, 저장소 전체(T0)와 별도로 T2 통제를 받는다. 2단계 로그인·잠금·접속 기록·암호화 백업과 복원이 회귀 없이 동작하고, 오류는 고객 정보 없이 관리자에게 알려야 한다. 실제 VPS 설치(G3)와 알림 메일 수신은 사람 시험 HOLD다."
+    dev_items:
+      - id: R3-D1
+        description: "massage_client_chart — Django 테스트(로그인·권한·감사·백업·배포 파일·알림)"
+        test_items:
+          - id: massage-client-chart-tests
+            category: regression
+            description: "2단계 로그인·잠금·직원 권한·감사 기록·서명 동의·방문 기록·백업/복원/파기·배포 스크립트·오류 알림(고객 정보 미포함)을 검증합니다. 실제 서버 설치와 인증서 발급은 보지 않습니다."
+            check: "cd massage_client_chart && set \"CHART_SECRET_KEY=test\" && .venv\\Scripts\\python manage.py test"
+            timeout_seconds: 300
+            status: pass
+            last_verified: 2026-12-20
+      - id: R3-D2
+        description: "massage_client_chart — T2 정적 스캐너 4종"
+        test_items:
+          - id: massage-client-chart-t2-scanners
+            category: basic
+            description: "보안·노출·오류 처리 패턴과 T2 운영 준비(관리자 알림·백업·복원 시험 흔적)를 이 프로젝트 폴더만 따로 검사합니다. 흔적의 유무만 보며, 알림이 실제로 오는지는 설치 안내의 '알림 시험'으로 사람이 확인합니다."
+            check: "python ../qa_manager/scripts/check_security_hotspots.py massage_client_chart && python ../qa_manager/scripts/check_exposure_hotspots.py massage_client_chart && python ../qa_manager/scripts/check_error_handling_hotspots.py massage_client_chart && python ../qa_manager/scripts/check_operational_readiness.py massage_client_chart --tier T2"
+            status: pass
+            last_verified: 2026-12-20
