@@ -180,14 +180,14 @@ requirements:
             last_verified: 2026-11-28
   - id: R3
     quality_dimension: security
-    description: "massage_client_chart는 샵마다 공개 인터넷(T2)에 설치하는 고객 건강정보 차트라서, 저장소 전체(T0)와 별도로 T2 통제를 받는다. 2단계 로그인·잠금·접속 기록·암호화 백업과 복원이 회귀 없이 동작하고, 오류는 고객 정보 없이 관리자에게 알려야 한다. 실제 VPS 설치(G3)와 알림 메일 수신은 사람 시험 HOLD다."
+    description: "massage_client_chart는 샵마다 공개 인터넷(T2)에 설치하는 고객 건강정보 차트라서, 저장소 전체(T0)와 별도로 T2 통제를 받는다. 비밀번호 로그인·잠금·접속 기록·암호화 백업과 복원이 회귀 없이 동작하고, 오류는 고객 정보 없이 관리자에게 알려야 한다. 실제 VPS 설치(G3)와 알림 메일 수신은 사람 시험 HOLD다."
     dev_items:
       - id: R3-D1
         description: "massage_client_chart — Django 테스트(로그인·권한·감사·백업·배포 파일·알림)"
         test_items:
           - id: massage-client-chart-tests
             category: regression
-            description: "2단계 로그인·잠금·직원 권한·감사 기록·서명 동의·방문 기록·백업/복원/파기·배포 스크립트·오류 알림(고객 정보 미포함)을 검증합니다. 실제 서버 설치와 인증서 발급은 보지 않습니다."
+            description: "비밀번호 로그인·잠금·직원 권한·감사 기록·서명 동의·방문 기록·백업/복원/파기·배포 스크립트·오류 알림(고객 정보 미포함)을 검증합니다. 실제 서버 설치와 인증서 발급은 보지 않습니다."
             check: "cd massage_client_chart && .venv\\Scripts\\python scripts\\run_tests.py"
             timeout_seconds: 300
             status: pass
@@ -201,3 +201,26 @@ requirements:
             check: "python ../qa_manager/scripts/check_security_hotspots.py massage_client_chart && python ../qa_manager/scripts/check_exposure_hotspots.py massage_client_chart && python ../qa_manager/scripts/check_error_handling_hotspots.py massage_client_chart && python ../qa_manager/scripts/check_operational_readiness.py massage_client_chart --tier T2"
             status: pass
             last_verified: 2026-12-20
+  - id: R4
+    quality_dimension: functional_suitability
+    description: "massage_shop_homepage는 사장님 샵(피부미용업) 한 곳의 고정 정보만 보여 주는 정적 홈페이지(T2, 입력·로그인 없음)다. 피부미용업에서 쓸 수 없는 표현·효과 문구·국가자격 오인 표기·동의 없는 사진·기간 없는 할인을 빌드 단계에서 막고, 다른 서버에서 불러오는 파일이 없어야 한다. 실제 내용 확인과 공개(호스팅·도메인·검색 등록)는 사장님 HOLD다."
+    dev_items:
+      - id: R4-D1
+        description: "massage_shop_homepage — 내용 검사·문구 검사·화면 생성 테스트"
+        test_items:
+          - id: massage-shop-homepage-tests
+            category: regression
+            description: "필수 칸, https 링크, 마사지·안마·지압 표현, 민간자격 등록번호와 국가공인 오인 표기, 사진 동의·대체 글, 할인 기간, 회원권 환불 기준, 공개용 빌드의 예시 내용 거부, quality.js 문구 검사, 외부 파일 0개, 구조화 데이터 일치·이스케이프를 검증합니다. 브라우저 화면과 axe 접근성 검사는 사람이 실행한 기록(tasks/plan.md)만 있습니다."
+            check: "cd massage_shop_homepage && python -m unittest discover tests"
+            timeout_seconds: 120
+            status: pass
+            last_verified: 2026-12-21
+      - id: R4-D2
+        description: "massage_shop_homepage — 정적 스캐너 3종"
+        test_items:
+          - id: massage-shop-homepage-scanners
+            category: basic
+            description: "보안·노출·오류 처리 패턴을 이 프로젝트 폴더만 따로 검사합니다. 정적 패턴 검사라 실제 호스팅의 헤더 적용 여부는 보지 않습니다."
+            check: "python ../qa_manager/scripts/check_security_hotspots.py massage_shop_homepage && python ../qa_manager/scripts/check_exposure_hotspots.py massage_shop_homepage && python ../qa_manager/scripts/check_error_handling_hotspots.py massage_shop_homepage"
+            status: pass
+            last_verified: 2026-12-21
