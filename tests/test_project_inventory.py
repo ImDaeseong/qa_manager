@@ -6,6 +6,22 @@ from scripts import _checklist_lib as lib
 
 
 class ProjectInventoryTests(unittest.TestCase):
+    def test_ai_test1_covers_suno_and_temporary_artifact_boundaries(self):
+        """Keep ai_test1's documented product and cleanup boundaries executable."""
+        data = lib.load(lib.QA_ROOT / "projects" / "ai_test1" / "checklist.yaml")
+        commands = {
+            item["check"]
+            for _, _, item in lib.iter_test_items(data)
+        }
+        for command in (
+            'cd suno_lyrics_analyzer && python -B -m unittest discover -s tests -p "test_*.py" -v',
+            "cd suno_lyrics_analyzer && python -B scripts/validate.py",
+            "python -B -m pytest tests/test_temp_artifacts.py -q -p no:cacheprovider",
+            "python -B scripts/check_temp_artifacts.py",
+        ):
+            with self.subTest(command=command):
+                self.assertIn(command, commands)
+
     def test_qa_manager_checks_do_not_reenter_the_full_suite(self):
         """Keep system generation from recursively invoking itself through its own checklist."""
         checklist = (lib.QA_ROOT / "projects" / "qa_manager" / "checklist.yaml").read_text(
