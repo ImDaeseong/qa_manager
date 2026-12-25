@@ -178,6 +178,16 @@ requirements:
             timeout_seconds: 180
             status: pass
             last_verified: 2026-11-28
+      - id: R2-D7
+        description: "painting_studio — 공간용 추상 유화 설계·혼색·제작 단계와 로컬 작품 뷰어"
+        test_items:
+          - id: painting-studio-unit
+            category: regression
+            description: "작품 설계 데이터·혼색·제작 단계·calm 검사·로컬 뷰어 계약을 단위 테스트로 검증합니다. 실제 벽·조명에서의 작품 선택과 작품 권리는 사람이 확인합니다."
+            check: "cd painting_studio && python -B -m pytest tests_unit.py -q -p no:cacheprovider"
+            timeout_seconds: 420
+            status: pass
+            last_verified: 2026-12-25
   - id: R3
     quality_dimension: security
     description: "massage_client_chart는 샵마다 공개 인터넷(T2)에 설치하는 고객 건강정보 차트라서, 저장소 전체(T0)와 별도로 T2 통제를 받는다. 비밀번호 로그인·잠금·접속 기록·암호화 백업과 복원이 회귀 없이 동작하고, 오류는 고객 정보 없이 관리자에게 알려야 한다. 실제 VPS 설치(G3)와 알림 메일 수신은 사람 시험 HOLD다."
