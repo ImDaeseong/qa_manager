@@ -80,5 +80,32 @@ class RunChecklistExitCodeTests(unittest.TestCase):
         )
 
 
+class RunChecklistArgumentTests(unittest.TestCase):
+    """An unexpected argument must stop before any check runs, not start a full run."""
+
+    def _run(self, argv):
+        import contextlib
+        import io
+
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = run_checklist.main(argv)
+        return code, buffer.getvalue()
+
+    def test_help_prints_usage_and_runs_nothing(self):
+        code, out = self._run(["--help"])
+        self.assertEqual(code, 0)
+        self.assertIn("Usage:", out)
+        self.assertNotIn("item(s) checked", out)
+
+    def test_extra_argument_after_the_checklist_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fixture = Path(folder) / "checklist.yaml"
+            _write_checklist(fixture, with_check=True)
+            code, out = self._run([str(fixture), "--help"])
+        self.assertEqual(code, 2)
+        self.assertNotIn("item(s) checked", out)
+
+
 if __name__ == "__main__":
     unittest.main()

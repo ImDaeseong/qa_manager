@@ -32,6 +32,12 @@ import _checklist_lib as lib  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
+    if argv[:1] in (["-h"], ["--help"]):
+        print(__doc__)
+        return 0
+    if len(argv) > 1 or (argv and argv[0].startswith("-")):
+        print("usage: python scripts/run_checklist.py [path/to/checklist.yaml]")
+        return 2
     checklist_path = Path(argv[0]) if argv else lib.DEFAULT_CHECKLIST
     if not checklist_path.exists():
         print(f"No checklist found at {checklist_path}")
